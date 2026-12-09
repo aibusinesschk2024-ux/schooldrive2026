@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>しょうがく2ねんせい かんじクイズ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Zen Maru Gothic for kid-friendly rounded Japanese typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* カスタムスタイル：小学生向けノート風・パステルデザイン */
+    body {
+      font-family: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif;
+      background-color: #FFFDF5;
+      background-image: radial-gradient(#F3E8D2 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      color: #3D352E;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    /* 立体感のある押しやすいボタン */
+    .btn-3d {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+    }
+
+    /* 選択肢カードのホバー・タップアニメーション */
+    .choice-card {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .choice-card:hover:not(:disabled) {
+      transform: translateY(-3px);
+    }
+    .choice-card:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    /* 正解時のポップアニメーション */
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      60% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* 不正解時のやさしい揺れアニメーション */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.35s ease-in-out;
+    }
+
+    /* 星のきらめき */
+    @keyframes starBounce {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.18) rotate(8deg); }
+    }
+    .animate-star {
+      animation: starBounce 1.8s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-3 sm:p-6">
+
+  <!-- メインコンテナ -->
+  <div id="app" class="w-full max-w-2xl bg-white/95 backdrop-blur-sm rounded-3xl shadow-xl border-4 border-amber-200 overflow-hidden relative">
+
+    <!-- ヘッダーバー（常に表示） -->
+    <header class="bg-amber-100/90 border-b-2 border-amber-200 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl" aria-hidden="true">✏️</span>
+        <h1 class="text-lg sm:text-xl font-black text-amber-900 tracking-wide">
+          2ねんせい かんじクイズ
+        </h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <!-- ホームへもどるボタン（クイズ中・結果画面で表示） -->
+        <button id="btn-header-home" onclick="goHome()" class="hidden text-xs sm:text-sm font-bold bg-white hover:bg-amber-50 text-amber-800 border-2 border-amber-300 px-3 py-1.5 rounded-full shadow-sm transition">
+          🏠 さいしょへ
+        </button>
+        <!-- サウンド切り替えボタン -->
+        <button id="btn-sound" onclick="toggleSound()" aria-label="おとのオンオフ" class="flex items-center gap-1 text-xs sm:text-sm font-bold bg-white hover:bg-amber-50 text-amber-800 border-2 border-amber-300 px-3 py-1.5 rounded-full shadow-sm transition">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label" class="hidden sm:inline">おと オン</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==========================================
+         1. スタート画面（モード選択）
+         ========================================== -->
+    <section id="screen-start" class="p-6 sm:p-8 text-center animate-pop">
+      <div class="mb-6">
+        <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-amber-100 border-4 border-amber-300 text-4xl mb-3 shadow-inner">
+          🏫
+        </div>
+        <div class="mb-2">
+          <span class="inline-block bg-orange-500 text-white text-xs sm:text-sm font-black px-4 py-1 rounded-full shadow-sm tracking-wide">
+            ✨ ぜんぶで 90もん ランダムしゅつだい！ ✨
+          </span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black text-amber-900 mb-2">
+          かんじクイズに ちょうせん！
+        </h2>
+        <p class="text-sm sm:text-base text-amber-800/80 font-bold">
+          1かい <span class="text-orange-600 text-lg">10もん</span> だよ。すきな モードを えらんでね！
+        </p>
+      </div>
+
+      <!-- モード選択ボタン -->
+      <div class="grid grid-cols-1 gap-4 max-w-md mx-auto">
+        <!-- モード1: かんじ → え -->
+        <button onclick="startQuiz('kanji-to-pic')" class="btn-3d group w-full bg-sky-50 hover:bg-sky-100 border-4 border-sky-300 rounded-2xl p-4 sm:p-5 text-left shadow-[0_5px_0_#7dd3fc] flex items-center justify-between">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-sky-500 text-white flex items-center justify-center text-2xl font-black shadow-sm shrink-0">
+              家
+            </div>
+            <div>
+              <div class="text-lg sm:text-xl font-black text-sky-900">かんじ → え</div>
+              <div class="text-xs sm:text-sm font-bold text-sky-700">かんじを みて、あう えを えらぼう！</div>
+            </div>
+          </div>
+          <span class="text-2xl sm:text-3xl group-hover:translate-x-1 transition">➡️🏠</span>
+        </button>
+
+        <!-- モード2: え → かんじ -->
+        <button onclick="startQuiz('pic-to-kanji')" class="btn-3d group w-full bg-emerald-50 hover:bg-emerald-100 border-4 border-emerald-300 rounded-2xl p-4 sm:p-5 text-left shadow-[0_5px_0_#6ee7b7] flex items-center justify-between">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-3xl shadow-sm shrink-0">
+              🏠
+            </div>
+            <div>
+              <div class="text-lg sm:text-xl font-black text-emerald-900">え → かんじ</div>
+              <div class="text-xs sm:text-sm font-bold text-emerald-700">えを みて、あう かんじを えらぼう！</div>
+            </div>
+          </div>
+          <span class="text-2xl sm:text-3xl group-hover:translate-x-1 transition">➡️家</span>
+        </button>
+
+        <!-- モード3: ミックス -->
+        <button onclick="startQuiz('mixed')" class="btn-3d group w-full bg-orange-50 hover:bg-orange-100 border-4 border-orange-300 rounded-2xl p-4 sm:p-5 text-left shadow-[0_5px_0_#fdba74] flex items-center justify-between">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-orange-500 text-white flex items-center justify-center text-2xl shadow-sm shrink-0">
+              🎲
+            </div>
+            <div>
+              <div class="text-lg sm:text-xl font-black text-orange-900">ミックス</div>
+              <div class="text-xs sm:text-sm font-bold text-orange-700">どっちの もんだいも ランダムで でるよ！</div>
+            </div>
+          </div>
+          <span class="text-2xl sm:text-3xl group-hover:translate-x-1 transition">✨</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         2. クイズ画面
+         ========================================== -->
+    <section id="screen-quiz" class="hidden p-4 sm:p-6">
+      <!-- 進捗バーとスコア -->
+      <div class="mb-4">
+        <div class="flex items-center justify-between text-sm sm:text-base font-black text-amber-900 mb-1.5">
+          <span id="quiz-progress-text" class="bg-amber-100 px-3 py-1 rounded-full border border-amber-300">
+            だい 1 もん / 10 もん
+          </span>
+          <span id="quiz-score-text" class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full border border-emerald-300">
+            せいかい: 0
+          </span>
+        </div>
+        <!-- プログレスバー -->
+        <div class="w-full h-3.5 bg-amber-100 rounded-full overflow-hidden border border-amber-200">
+          <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-orange-400 rounded-full transition-all duration-300" style="width: 10%;"></div>
+        </div>
+      </div>
+
+      <!-- 問題エリア -->
+      <div class="bg-amber-50/70 border-2 border-amber-200 rounded-3xl p-5 sm:p-6 text-center mb-5 shadow-inner">
+        <p id="question-instruction" class="text-sm sm:text-base font-bold text-amber-800 mb-3">
+          この かんじの えは どれかな？
+        </p>
+        <!-- お題（大きな漢字 または 大きな絵文字） -->
+        <div id="question-display" class="inline-flex items-center justify-center min-w-[130px] min-h-[130px] sm:min-w-[150px] sm:min-h-[150px] bg-white rounded-3xl border-4 border-amber-300 shadow-md px-6 py-4 text-7xl sm:text-8xl font-black text-stone-800">
+          家
+        </div>
+      </div>
+
+      <!-- 4択グリッド（2x2） -->
+      <div id="choices-grid" class="grid grid-cols-2 gap-3 sm:gap-4 mb-4">
+        <!-- JSで動的に4つのボタンを生成 -->
+      </div>
+
+      <!-- フィードバックバナー（回答後に表示） -->
+      <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 border-4 animate-pop">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-3 text-center sm:text-left">
+            <span id="feedback-icon" class="text-4xl shrink-0">⭕</span>
+            <div>
+              <div id="feedback-title" class="text-xl sm:text-2xl font-black">せいかい！</div>
+              <div id="feedback-detail" class="text-base sm:text-lg font-bold mt-0.5">
+                家（いえ） 🏠
+              </div>
+              <div id="feedback-hint" class="text-xs sm:text-sm font-bold opacity-85 mt-1">
+                かぞくが すむ ところだよ
+              </div>
+            </div>
+          </div>
+          <button id="btn-next" onclick="nextQuestion()" class="btn-3d w-full sm:w-auto bg-amber-500 hover:bg-amber-600 text-white font-black text-lg px-7 py-3 rounded-2xl shadow-[0_4px_0_#b45309] shrink-0">
+            つぎのもんだいへ ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         3. 結果画面
+         ========================================== -->
+    <section id="screen-result" class="hidden p-5 sm:p-8 text-center animate-pop">
+      <!-- スコアカード -->
+      <div class="bg-gradient-to-b from-amber-50 to-orange-50 border-4 border-amber-300 rounded-3xl p-6 mb-6 shadow-sm">
+        <div id="result-stars" class="text-4xl sm:text-5xl mb-2 tracking-widest animate-star">
+          ⭐⭐⭐
+        </div>
+        <h2 id="result-message" class="text-2xl sm:text-3xl font-black text-orange-600 mb-2">
+          パーフェクト！すごい！
+        </h2>
+        <div class="text-lg sm:text-xl font-bold text-amber-900">
+          10もん ちゅう <span id="result-score" class="text-4xl sm:text-5xl font-black text-emerald-600 mx-1">10</span> もん せいかい！
+        </div>
+      </div>
+
+      <!-- アクションボタン -->
+      <div class="flex flex-col sm:flex-row gap-3 justify-center mb-6">
+        <button onclick="replaySameMode()" class="btn-3d flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-black text-lg py-3.5 px-6 rounded-2xl shadow-[0_4px_0_#047857]">
+          🔄 もういちど あそぶ
+        </button>
+        <button onclick="goHome()" class="btn-3d flex-1 bg-sky-500 hover:bg-sky-600 text-white font-black text-lg py-3.5 px-6 rounded-2xl shadow-[0_4px_0_#0369a1]">
+          🏠 モードを えらぶ
+        </button>
+      </div>
+
+      <!-- 全10問のふりかえりリスト -->
+      <div class="text-left">
+        <h3 class="text-base sm:text-lg font-black text-amber-900 mb-3 flex items-center gap-2">
+          <span>📖</span> こんかいの ふりかえり
+        </h3>
+        <div id="review-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <!-- JSで10問の結果を表示 -->
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- フッター -->
+  <footer class="mt-4 text-xs text-amber-800/60 font-bold text-center">
+    しょうがく 2ねんせい はいとう かんじクイズ
+  </footer>
+
+  <script>
+    /* =========================================================================
+       小学2年生配当漢字データセット（全90問・すべて絵文字中心＋ひとことヒント）
+       ========================================================================= */
+    const KANJI_DATA = [
+      { kanji: '家', reading: 'いえ', emoji: '🏠', hint: 'かぞくが すむ おうちだよ' },
+      { kanji: '魚', reading: 'さかな', emoji: '🐟', hint: 'うみや かわを およぐ いきものだよ' },
+      { kanji: '鳥', reading: 'とり', emoji: '🐦', hint: 'つばさで そらを とぶ いきものだよ' },
+      { kanji: '馬', reading: 'うま', emoji: '🐴', hint: 'はやく はしる おおきな どうぶつだよ' },
+      { kanji: '牛', reading: 'うし', emoji: '🐄', hint: 'ぎゅうにゅうを くれる どうぶつだよ' },
+      { kanji: '羽', reading: 'はね', emoji: '🪶', hint: 'とりの からだに はえているよ' },
+      { kanji: '肉', reading: 'にく', emoji: '🍖', hint: 'おいしい おかずの 材料（ざいりょう）だよ' },
+      { kanji: '米', reading: 'こめ', emoji: '🍚', hint: 'ごはんを たいて たべるよ' },
+      { kanji: '麦', reading: 'むぎ', emoji: '🌾', hint: 'パンや うどんの もとに なるよ' },
+      { kanji: '茶', reading: 'ちゃ', emoji: '🍵', hint: 'あたたかい おちゃを のむよ' },
+      { kanji: '食', reading: 'たべる', emoji: '🍽️', hint: 'ごはんを おいしく たべることだよ' },
+      { kanji: '雲', reading: 'くも', emoji: '☁️', hint: 'そらに ふわふわ うかんでいるよ' },
+      { kanji: '星', reading: 'ほし', emoji: '⭐', hint: 'よぞらで キラキラ ひかっているよ' },
+      { kanji: '晴', reading: 'はれ', emoji: '☀️', hint: 'おひさまが でて いい てんきだよ' },
+      { kanji: '雪', reading: 'ゆき', emoji: '❄️', hint: 'ふゆに そらから ふる しろい ものだよ' },
+      { kanji: '風', reading: 'かぜ', emoji: '🌬️', hint: 'ビューッと ふいて すずしいよ' },
+      { kanji: '光', reading: 'ひかり', emoji: '✨', hint: 'あかるく ピカッと てらすよ' },
+      { kanji: '海', reading: 'うみ', emoji: '🌊', hint: 'ひろくて しおからい みずの ところだよ' },
+      { kanji: '岩', reading: 'いわ', emoji: '🪨', hint: 'とても おおきくて かたい いしだよ' },
+      { kanji: '池', reading: 'いけ', emoji: '🪷', hint: 'こいや カエルが すむ みずの ところだよ' },
+      { kanji: '谷', reading: 'たに', emoji: '⛰️', hint: 'やまと やまの あいだの くぼみだよ' },
+      { kanji: '春', reading: 'はる', emoji: '🌸', hint: 'さくらが さく あたたかい きせつだよ' },
+      { kanji: '夏', reading: 'なつ', emoji: '🌻', hint: 'ひまわりが さく あつい きせつだよ' },
+      { kanji: '秋', reading: 'あき', emoji: '🍁', hint: 'はっぱが あかや きいろに なる きせつだよ' },
+      { kanji: '冬', reading: 'ふゆ', emoji: '☃️', hint: 'さむくて ゆきだるまを つくる きせつだよ' },
+      { kanji: '朝', reading: 'あさ', emoji: '🌅', hint: 'おはよう！おひさまが のぼる ときだよ' },
+      { kanji: '夜', reading: 'よる', emoji: '🌙', hint: 'おやすみ！つきや ほしが でる ときだよ' },
+      { kanji: '船', reading: 'ふね', emoji: '🚢', hint: 'うみの うえを すすむ のりものだよ' },
+      { kanji: '汽', reading: 'きしゃ', emoji: '🚂', hint: 'けむりを だして はしる のりものだよ' },
+      { kanji: '電', reading: 'でんき', emoji: '⚡', hint: 'あかりを つけたり でんしゃを うごかすよ' },
+      { kanji: '戸', reading: 'と', emoji: '🚪', hint: 'へやに はいるときに あける ドアだよ' },
+      { kanji: '門', reading: 'もん', emoji: '🏛️', hint: 'がっこうや いえの いりぐちに あるよ' },
+      { kanji: '紙', reading: 'かみ', emoji: '📄', hint: 'えを かいたり おったり するよ' },
+      { kanji: '刀', reading: 'かたな', emoji: '🗡️', hint: 'むかしの さむらいが もっていたよ' },
+      { kanji: '弓', reading: 'ゆみ', emoji: '🏹', hint: 'やを とばすための どうぐだよ' },
+      { kanji: '矢', reading: 'や', emoji: '🎯', hint: 'ゆみで まとに むかって とばすよ' },
+      { kanji: '絵', reading: 'え', emoji: '🎨', hint: 'クレヨンや えのぐで かくよ' },
+      { kanji: '歌', reading: 'うた', emoji: '🎤', hint: 'たのしく こえを だして うたうよ' },
+      { kanji: '楽', reading: 'おんがく・たのしい', emoji: '🎵', hint: 'おんがくを きくと たのしいね' },
+      { kanji: '書', reading: 'かく', emoji: '✍️', hint: 'えんぴつで ノートに じを かくよ' },
+      { kanji: '読', reading: 'よむ', emoji: '📖', hint: 'ほんを ひらいて こえに だして よむよ' },
+      { kanji: '図', reading: 'ず・ちず', emoji: '🗺️', hint: 'ばしょを わかりやすく かいた ものだよ' },
+      { kanji: '記', reading: 'しるす・にっき', emoji: '📝', hint: 'きょうの できごとを かきとめるよ' },
+      { kanji: '算', reading: 'さんすう', emoji: '🧮', hint: 'たしざんや かけざんを けいさんするよ' },
+      { kanji: '科', reading: 'りか・かがく', emoji: '🔬', hint: 'ふしぎを しらべる じっけんだよ' },
+      { kanji: '時', reading: 'とき・じかん', emoji: '⏰', hint: 'とけいを みて なんじか わかるよ' },
+      { kanji: '週', reading: 'しゅう', emoji: '📅', hint: 'げつようびから にちようびの 7かかん だよ' },
+      { kanji: '買', reading: 'かう', emoji: '🛒', hint: 'おかねを はらって ほしいものを えるよ' },
+      { kanji: '売', reading: 'うる', emoji: '🏷️', hint: 'おみせで ものを おきゃくさんに わたすよ' },
+      { kanji: '店', reading: 'みせ', emoji: '🏪', hint: 'いろいろな ものが うっている ところだよ' },
+      { kanji: '道', reading: 'みち', emoji: '🛣️', hint: 'ひとが あるいたり くるまが はしるよ' },
+      { kanji: '園', reading: 'えん・こうえん', emoji: '🎡', hint: 'みんなで あそぶ ひろい ばしょだよ' },
+      { kanji: '市', reading: 'し・まち', emoji: '🏙️', hint: 'たてものや ひとが たくさん ある まちだよ' },
+      { kanji: '国', reading: 'くに', emoji: '🗾', hint: 'わたしたちが すむ にほんの ことだよ' },
+      { kanji: '社', reading: 'しゃ・じんじゃ', emoji: '⛩️', hint: 'おまいりに いく じんじゃだよ' },
+      { kanji: '寺', reading: 'てら', emoji: '🛕', hint: 'ほとけさまが いる おてらだよ' },
+      { kanji: '室', reading: 'しつ・へや', emoji: '🛋️', hint: 'きょうしつや おうちの へやだよ' },
+      { kanji: '場', reading: 'ばしょ', emoji: '🏟️', hint: 'うんどうじょうや ひろばなどの ばしょだよ' },
+      { kanji: '地', reading: 'ち・ちきゅう', emoji: '🌍', hint: 'わたしたちが すんでいる ちきゅうや じめんだよ' },
+      { kanji: '野', reading: 'の・のはら', emoji: '🏞️', hint: 'くさや はなが さく ひろい のはらだよ' },
+      { kanji: '顔', reading: 'かお', emoji: '😀', hint: 'めや はな、くちが ある ところだよ' },
+      { kanji: '心', reading: 'こころ', emoji: '❤️', hint: 'うれしい・やさしい きもちの ところだよ' },
+      { kanji: '体', reading: 'からだ', emoji: '🧍', hint: 'あたまから あしまで ぜんぶの ことだよ' },
+      { kanji: '首', reading: 'くび', emoji: '🧣', hint: 'さむいときに マフラーを まく ところだよ' },
+      { kanji: '毛', reading: 'け', emoji: '🧶', hint: 'かみのけや けいとの 「け」 だよ' },
+      { kanji: '父', reading: 'ちち', emoji: '👨', hint: 'おとうさんの ことだよ' },
+      { kanji: '母', reading: 'はは', emoji: '👩', hint: 'おかあさんの ことだよ' },
+      { kanji: '友', reading: 'ともだち', emoji: '🤝', hint: 'なかよく いっしょに あそぶ ともだちだよ' },
+      { kanji: '親', reading: 'おや', emoji: '👨‍👩‍👧', hint: 'おとうさんや おかあさんの ことだよ' },
+      { kanji: '走', reading: 'はしる', emoji: '🏃', hint: 'かけっこで ビューンと はしるよ' },
+      { kanji: '歩', reading: 'あるく', emoji: '🚶', hint: 'いち、に、いち、にと みちを あるくよ' },
+      { kanji: '聞', reading: 'きく', emoji: '👂', hint: 'みみで おとや おはなしを きくよ' },
+      { kanji: '話', reading: 'はなす', emoji: '💬', hint: 'ともだちと たのしく おしゃべりするよ' },
+      { kanji: '声', reading: 'こえ', emoji: '📢', hint: 'くちから だす げんきな こえだよ' },
+      { kanji: '思', reading: 'おもう', emoji: '💭', hint: 'こころの なかで いろいろ おもうよ' },
+      { kanji: '考', reading: 'かんがえる', emoji: '🤔', hint: 'あたまを つかって じっくり かんがえるよ' },
+      { kanji: '教', reading: 'おしえる', emoji: '👩‍🏫', hint: 'せんせいが わかりやすく おしえてくれるよ' },
+      { kanji: '強', reading: 'つよい', emoji: '💪', hint: 'ちからが あって とても つよいね' },
+      { kanji: '止', reading: 'とまる', emoji: '🛑', hint: 'あかしんごうで ピタッと とまるよ' },
+      { kanji: '切', reading: 'きる', emoji: '✂️', hint: 'はさみで かみを チョキチョキ きるよ' },
+      { kanji: '丸', reading: 'まる', emoji: '⭕', hint: 'ボールみたいに まんまるの かたちだよ' },
+      { kanji: '線', reading: 'せん', emoji: '〰️', hint: 'えんぴつで ながく ひいた せんだよ' },
+      { kanji: '点', reading: 'てん', emoji: '⚫', hint: 'ちいさく ポチッと うった てんだよ' },
+      { kanji: '角', reading: 'かど・かく', emoji: '📐', hint: 'さんかくじょうぎの とがった ところだよ' },
+      { kanji: '半', reading: 'はんぶん', emoji: '🌗', hint: 'ちょうど まんなかで 2つに わけた ものだよ' },
+      { kanji: '色', reading: 'いろ', emoji: '🌈', hint: 'にじみたいな きれいな いろだよ' },
+      { kanji: '黄', reading: 'きいろ', emoji: '💛', hint: 'バナナや レモンみたいな いろだよ' },
+      { kanji: '黒', reading: 'くろ', emoji: '🖤', hint: 'カラスや すみみたいな いろだよ' },
+      { kanji: '数', reading: 'かず', emoji: '🔢', hint: '1、2、3と かぞえる かずだよ' },
+      { kanji: '計', reading: 'はかる', emoji: '📏', hint: 'じょうぎで ながさを はかるよ' }
+    ];
+
+    const TOTAL_QUESTIONS = 10;
+
+    /* =========================================================================
+       アプリの状態管理
+       ========================================================================= */
+    let currentMode = 'kanji-to-pic'; // 'kanji-to-pic' | 'pic-to-kanji' | 'mixed'
+    let questions = [];               // 今回の10問データ
+    let currentIndex = 0;             // 現在の問題番号 (0〜9)
+    let score = 0;                    // 正解数
+    let isAnswered = false;           // 現在の問題に回答済みか
+    let history = [];                 // 回答履歴（ふりかえり用）
+    let soundEnabled = true;          // 効果音オン・オフ
+    let audioCtx = null;              // Web Audio API コンテキスト
+
+    /* =========================================================================
+       Web Audio API による効果音生成（外部ファイル不要）
+       ========================================================================= */
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) {
+          audioCtx = new AudioContext();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // 正解音（ピンポン♪）
+    function playCorrectSound() {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        // 1音目 (C6)
+        const osc1 = audioCtx.createOscillator();
+        const gain1 = audioCtx.createGain();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(1046.5, now);
+        gain1.gain.setValueAtTime(0.25, now);
+        gain1.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+        osc1.connect(gain1);
+        gain1.connect(audioCtx.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.18);
+
+        // 2音目 (E6)
+        const osc2 = audioCtx.createOscillator();
+        const gain2 = audioCtx.createGain();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(1318.5, now + 0.12);
+        gain2.gain.setValueAtTime(0.25, now + 0.12);
+        gain2.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+        osc2.connect(gain2);
+        gain2.connect(audioCtx.destination);
+        osc2.start(now + 0.12);
+        osc2.stop(now + 0.45);
+      } catch (e) {
+        // 音声再生エラーは無視
+      }
+    }
+
+    // 不正解音（やさしいブッブー）
+    function playWrongSound() {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.setValueAtTime(196, now + 0.15);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      } catch (e) {
+        // 音声再生エラーは無視
+      }
+    }
+
+    // 結果画面ファンファーレ
+    function playFanfareSound() {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5]; // ド・ミ・ソ・高いド
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          const start = now + idx * 0.11;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.2, start);
+          gain.gain.exponentialRampToValueAtTime(0.01, start + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + 0.35);
+        });
+      } catch (e) {
+        // 音声再生エラーは無視
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('sound-label').textContent = soundEnabled ? 'おと オン' : 'おと オフ';
+      if (soundEnabled) {
+        initAudio();
+      }
+    }
+
+    /* =========================================================================
+       ユーティリティ関数：配列のシャッフル（Fisher-Yates）
+       ========================================================================= */
+    function shuffleArray(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /* =========================================================================
+       画面切り替え
+       ========================================================================= */
+    function showScreen(screenId) {
+      document.getElementById('screen-start').classList.add('hidden');
+      document.getElementById('screen-quiz').classList.add('hidden');
+      document.getElementById('screen-result').classList.add('hidden');
+      document.getElementById(screenId).classList.remove('hidden');
+
+      const homeBtn = document.getElementById('btn-header-home');
+      if (screenId === 'screen-start') {
+        homeBtn.classList.add('hidden');
+      } else {
+        homeBtn.classList.remove('hidden');
+      }
+    }
+
+    function goHome() {
+      showScreen('screen-start');
+    }
+
+    /* =========================================================================
+       クイズの開始と10問の生成
+       ========================================================================= */
+    function startQuiz(mode) {
+      initAudio();
+      currentMode = mode;
+      currentIndex = 0;
+      score = 0;
+      history = [];
+
+      // 重複なしで10個の漢字をランダム選出
+      const selectedItems = shuffleArray(KANJI_DATA).slice(0, TOTAL_QUESTIONS);
+
+      // 各問題の構成を作成
+      questions = selectedItems.map((target) => {
+        // 残りの漢字からランダムに3つのダミー選択肢を選出
+        const others = KANJI_DATA.filter((item) => item.kanji !== target.kanji);
+        const distractors = shuffleArray(others).slice(0, 3);
+        const choices = shuffleArray([target, ...distractors]);
+
+        // 出題タイプを決定
+        let qType = mode;
+        if (mode === 'mixed') {
+          qType = Math.random() < 0.5 ? 'kanji-to-pic' : 'pic-to-kanji';
+        }
+
+        return {
+          target,
+          choices,
+          qType
+        };
+      });
+
+      showScreen('screen-quiz');
+      renderQuestion();
+    }
+
+    function replaySameMode() {
+      startQuiz(currentMode);
+    }
+
+    /* =========================================================================
+       現在の問題を描画
+       ========================================================================= */
+    function renderQuestion() {
+      isAnswered = false;
+      const q = questions[currentIndex];
+
+      // 進捗とスコアの更新
+      document.getElementById('quiz-progress-text').textContent = `だい ${currentIndex + 1} もん / ${TOTAL_QUESTIONS} もん`;
+      document.getElementById('quiz-score-text').textContent = `せいかい: ${score}`;
+      const progressPercent = ((currentIndex + 1) / TOTAL_QUESTIONS) * 100;
+      document.getElementById('quiz-progress-bar').style.width = `${progressPercent}%`;
+
+      // お題と案内文の設定
+      const instructionEl = document.getElementById('question-instruction');
+      const displayEl = document.getElementById('question-display');
+
+      if (q.qType === 'kanji-to-pic') {
+        instructionEl.textContent = 'この かんじの えは どれかな？';
+        displayEl.textContent = q.target.kanji;
+        displayEl.className = 'inline-flex items-center justify-center min-w-[130px] min-h-[130px] sm:min-w-[150px] sm:min-h-[150px] bg-white rounded-3xl border-4 border-sky-300 shadow-md px-6 py-4 text-7xl sm:text-8xl font-black text-stone-800 animate-pop';
+      } else {
+        instructionEl.textContent = 'この えの かんじは どれかな？';
+        displayEl.textContent = q.target.emoji;
+        displayEl.className = 'inline-flex items-center justify-center min-w-[130px] min-h-[130px] sm:min-w-[150px] sm:min-h-[150px] bg-white rounded-3xl border-4 border-emerald-300 shadow-md px-6 py-4 text-7xl sm:text-8xl animate-pop';
+      }
+
+      // 4択ボタンの生成（4択すべて同じ白ベース・統一デザイン）
+      const grid = document.getElementById('choices-grid');
+      grid.innerHTML = '';
+
+      q.choices.forEach((choice) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.kanji = choice.kanji;
+        btn.onclick = () => handleAnswer(choice, btn);
+
+        // 4択すべて完全に同じ色（白背景＋淡いスレートブルー枠線）
+        btn.className = 'choice-card bg-white border-4 border-slate-200 hover:border-slate-400 hover:shadow-md rounded-2xl py-5 sm:py-6 px-4 flex flex-col items-center justify-center shadow-sm cursor-pointer';
+
+        if (q.qType === 'kanji-to-pic') {
+          btn.innerHTML = `<span class="text-5xl sm:text-6xl leading-none">${choice.emoji}</span>`;
+        } else {
+          btn.innerHTML = `<span class="text-5xl sm:text-6xl font-black text-stone-800 leading-none">${choice.kanji}</span>`;
+        }
+
+        grid.appendChild(btn);
+      });
+
+      // フィードバックバナーを隠す
+      const feedbackBox = document.getElementById('feedback-box');
+      feedbackBox.classList.add('hidden');
+    }
+
+    /* =========================================================================
+       回答処理とフィードバック表示
+       ========================================================================= */
+    function handleAnswer(selectedChoice, clickedBtn) {
+      if (isAnswered) return;
+      isAnswered = true;
+
+      const q = questions[currentIndex];
+      const isCorrect = selectedChoice.kanji === q.target.kanji;
+
+      // 履歴に保存
+      history.push({
+        target: q.target,
+        qType: q.qType,
+        isCorrect
+      });
+
+      // すべての選択肢を無効化し、回答後のみ正解（緑）・不正解（赤）をハイライト
+      const buttons = document.querySelectorAll('#choices-grid button');
+      buttons.forEach((btn) => {
+        btn.disabled = true;
+        btn.classList.remove('cursor-pointer', 'hover:border-slate-400', 'hover:shadow-md');
+
+        if (btn.dataset.kanji === q.target.kanji) {
+          // 正解のボタンを緑で強調
+          btn.classList.remove('border-slate-200', 'bg-white');
+          btn.classList.add('border-emerald-500', 'bg-emerald-100', 'ring-4', 'ring-emerald-200');
+        } else if (btn === clickedBtn && !isCorrect) {
+          // 間違えて選んだボタンを赤で強調
+          btn.classList.remove('border-slate-200', 'bg-white');
+          btn.classList.add('border-rose-400', 'bg-rose-100', 'animate-shake');
+        } else {
+          // その他のボタンは少し薄くする
+          btn.classList.add('opacity-50');
+        }
+      });
+
+      // スコア更新と効果音
+      if (isCorrect) {
+        score++;
+        document.getElementById('quiz-score-text').textContent = `せいかい: ${score}`;
+        playCorrectSound();
+      } else {
+        playWrongSound();
+      }
+
+      // フィードバックバナーの表示
+      const feedbackBox = document.getElementById('feedback-box');
+      const feedbackIcon = document.getElementById('feedback-icon');
+      const feedbackTitle = document.getElementById('feedback-title');
+      const feedbackDetail = document.getElementById('feedback-detail');
+      const feedbackHint = document.getElementById('feedback-hint');
+      const nextBtn = document.getElementById('btn-next');
+
+      feedbackBox.classList.remove(
+        'hidden',
+        'bg-emerald-50', 'border-emerald-400', 'text-emerald-900',
+        'bg-rose-50', 'border-rose-300', 'text-rose-900'
+      );
+
+      if (isCorrect) {
+        feedbackBox.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-900');
+        feedbackIcon.textContent = '🎉';
+        feedbackTitle.textContent = 'せいかい！';
+      } else {
+        feedbackBox.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
+        feedbackIcon.textContent = '💡';
+        feedbackTitle.textContent = 'おしい！ せいかいは…';
+      }
+
+      feedbackDetail.textContent = `${q.target.kanji}（${q.target.reading}） ${q.target.emoji}`;
+      feedbackHint.textContent = q.target.hint;
+      nextBtn.textContent = currentIndex + 1 === TOTAL_QUESTIONS ? 'けっかをみる 🏆' : 'つぎのもんだいへ ➡️';
+    }
+
+    /* =========================================================================
+       次の問題へ進む / 結果画面へ
+       ========================================================================= */
+    function nextQuestion() {
+      currentIndex++;
+      if (currentIndex < TOTAL_QUESTIONS) {
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    /* =========================================================================
+       結果画面の描画
+       ========================================================================= */
+    function showResults() {
+      showScreen('screen-result');
+      playFanfareSound();
+
+      document.getElementById('result-score').textContent = score;
+
+      const starsEl = document.getElementById('result-stars');
+      const messageEl = document.getElementById('result-message');
+
+      if (score === 10) {
+        starsEl.textContent = '⭐⭐⭐';
+        messageEl.textContent = 'パーフェクト！すごい！';
+      } else if (score >= 8) {
+        starsEl.textContent = '⭐⭐⭐';
+        messageEl.textContent = 'すごく よく がんばったね！';
+      } else if (score >= 5) {
+        starsEl.textContent = '⭐⭐';
+        messageEl.textContent = 'よく がんばったね！';
+      } else {
+        starsEl.textContent = '⭐';
+        messageEl.textContent = 'つぎは もっと できるよ！';
+      }
+
+      // 全10問のふりかえりリストを生成
+      const reviewList = document.getElementById('review-list');
+      reviewList.innerHTML = '';
+
+      history.forEach((item, idx) => {
+        const card = document.createElement('div');
+        const statusClass = item.isCorrect
+          ? 'bg-emerald-50/80 border-emerald-200'
+          : 'bg-rose-50 border-rose-300 ring-2 ring-rose-200';
+        const mark = item.isCorrect ? '⭕' : '❌';
+
+        card.className = `flex items-center justify-between p-3 rounded-2xl border-2 ${statusClass}`;
+        card.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-black text-stone-500 w-5">${idx + 1}.</span>
+            <span class="text-2xl">${item.target.emoji}</span>
+            <div>
+              <span class="text-xl font-black text-stone-800">${item.target.kanji}</span>
+              <span class="text-sm font-bold text-stone-600 ml-1">（${item.target.reading}）</span>
+            </div>
+          </div>
+          <span class="text-xl" aria-label="${item.isCorrect ? 'せいかい' : 'まちがい'}">${mark}</span>
+        `;
+        reviewList.appendChild(card);
+      });
+    }
+  </script>
+</body>
+</html>
