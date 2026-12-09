@@ -6,139 +6,146 @@
     <title>配布資料メニュー</title>
     <style>
         body {
-            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif;
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
             padding: 20px;
-            background: #f0f2f5;
+            margin: 0;
+            min-height: 100vh;
+            background:
+                radial-gradient(700px 340px at 15% 0%, rgba(14,116,144,.45) 0%, transparent 60%),
+                radial-gradient(700px 340px at 90% 8%, rgba(109,40,217,.40) 0%, transparent 55%),
+                #0f172a;
             text-align: center;
         }
         .container {
-            width: 95%;        /* 画面の95%まで使う */
-            max-width: 1100px; /* 👈 4列がゆったり並ぶ広さに変更！ */
-
+            width: 95%;
+            max-width: 1100px;
             margin: 20px auto;
-            background: white;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.09);
             padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.45);
         }
-        h1 { 
-            color: #333; 
-            font-size: 22px; 
-            margin-bottom: 10px; 
+        h1 {
+            font-size: 26px;
+            margin: 0 0 8px;
+            background: linear-gradient(90deg, #22d3ee, #a78bfa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
         }
-        
-        /* カテゴリ見出しのデザイン */
+        .sub {
+            color: #94a3b8;
+            font-size: 14px;
+            margin: 0 0 10px;
+        }
         h2 {
-            color: #0369a1;
-            font-size: 16px;
+            font-size: 13px;
+            letter-spacing: 0.15em;
             text-align: left;
-            border-bottom: 2px solid #e2e8f0;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
             padding-bottom: 6px;
             margin-top: 35px;
             margin-bottom: 15px;
         }
+        .h2-kyomu { color: #7dd3fc; }
+        .h2-blackboard { color: #a5b4fc; }
+        .h2-lesson { color: #c4b5fd; }
+        .h2-event { color: #fda4af; }
+        .h2-support { color: #fdba74; }
+        .h2-download { color: #6ee7b7; }
 
         .btn {
-            display: block;
-            background: #0ea5e9;
-            color: white;
-            padding: 14px;
-            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            height: 100%;
+            background: #1e293b;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-left: 4px solid #38bdf8;
+            color: #e2e8f0;
+            padding: 15px 10px;
+            margin: 0;
             text-decoration: none;
-            border-radius: 8px;
+            border-radius: 10px;
             font-weight: bold;
             font-size: 15px;
             transition: all 0.2s;
-            box-shadow: 0 2px 4px rgba(14, 165, 233, 0.2);
         }
-        .btn:hover { 
-            background: #0284c7; 
+        .btn:hover {
+            background: #273549;
             transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.35);
         }
-        
-/* 基本設定（スマホなどの狭い画面では1列） */
-.button-group {
-    display: grid;
-    gap: 15px;
-    grid-template-columns: 1fr; 
-}
-
-/* 少し広い画面（iPad縦向きなど：600px以上）では2列 */
-@media (min-width: 600px) {
-    .button-group {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-/* 広い画面（PC・iPad横向き・電子黒板：960px以上）では4列！ */
-@media (min-width: 960px) {
-    .button-group {
-        grid-template-columns: repeat(4, 1fr);
-    }
-}
-
-/* ボタンの高さを揃えて、文字を中央に綺麗に表示する調整 */
-.button-group .btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    height: 100%;
-    margin: 0; /* もし既存のボタンに上下の余白(margin)があればリセット */
-    padding: 15px 10px;
-}
-
-        /* 4. タップした時に押し込むような反応をつける */
         .btn:active {
-            transform: translateY(3px) !important;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.2) !important;
-            opacity: 0.8;
+            transform: translateY(2px);
+            opacity: 0.85;
+        }
+        .g-kyomu .btn { border-left-color: #38bdf8; }
+        .g-blackboard .btn { border-left-color: #818cf8; }
+        .g-lesson .btn { border-left-color: #a78bfa; }
+        .g-event .btn { border-left-color: #fb7185; }
+        .g-support .btn { border-left-color: #fb923c; }
+        .g-download .btn { border-left-color: #34d399; }
+
+        .button-group {
+            display: grid;
+            gap: 15px;
+            grid-template-columns: 1fr;
+        }
+        @media (min-width: 600px) {
+            .button-group { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (min-width: 960px) {
+            .button-group { grid-template-columns: repeat(4, 1fr); }
         }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>配布資料メニュー</h1>
+        <p class="sub">使いたいツールを選んでください</p>
 
         <!-- ① 教務関係 -->
-        <h2>📚 教務関係</h2>
-        <div class="button-group">
-        <a class="btn" style="background: #0284c7;" href="system/sekigae.html">✒️ サクッと席替えくん</a>
-        <a class="btn" style="background: #0284c7;" href="system/Grades.html">📔 成績表用加工ツール</a>
-        <a class="btn" style="background: #0284c7;" href="system/ipad-data-search.html">💻 iPadデータ検索くん</a>
+        <h2 class="h2-kyomu">教務関係</h2>
+        <div class="button-group g-kyomu">
+        <a class="btn" href="system/sekigae.html">✒️ サクッと席替えくん</a>
+        <a class="btn" href="system/Grades.html">📔 成績表用加工ツール</a>
+        <a class="btn" href="system/ipad-data-search.html">💻 iPadデータ検索くん</a>
         </div>
 
         <!-- ② 電子黒板用 -->
-        <h2>🖥️ 電子黒板用</h2>
-        <div class="button-group">
-        <a class="btn" style="background: #4f46e5;" href="class-schedule/moshi_schedule.html">📝 模試時間割作成</a>
-        <a class="btn" style="background: #4f46e5;" href="class-schedule/time_keeper.html">⏳ タイムキーパー　</a>
-        </div>
-        
-        <!-- ② 数学用 -->
-        <h2>📖 授業用</h2>
-        <div class="button-group">
-        <a class="btn" style="background: #4f46e5;" href="math/Statistics.html">🟰 統計まとめ</a>
+        <h2 class="h2-blackboard">電子黒板用</h2>
+        <div class="button-group g-blackboard">
+        <a class="btn" href="class-schedule/moshi_schedule.html">📝 模試時間割作成</a>
+        <a class="btn" href="class-schedule/time_keeper.html">⏳ タイムキーパー</a>
         </div>
 
-        <!-- ③ 季節の行事 -->
-        <h2>🗓️ 季節の行事</h2>
-        <div class="button-group">
-        <a class="btn" style="background: #f43f5e;" href="event/Tanabata.html">🎋 七夕のお願い</a>
-        <a class="btn" style="background: #f43f5e;" href="event/Christmas_tree.html">🎄 クリスマスツリー</a>
+        <!-- ③ 授業用 -->
+        <h2 class="h2-lesson">授業用</h2>
+        <div class="button-group g-lesson">
+        <a class="btn" href="math/Statistics.html">🟰 統計まとめ</a>
         </div>
 
-        <!-- ④ 特別支援関係 -->
-        <h2>🤝 特別支援関係</h2>
-        <div class="button-group">
-        <a class="btn" style="background: #f97316;" href="special-needs/jiritsu.html">🤸 自立活動　</a>
-        <a class="btn" style="background: #f97316;" href="special-needs/kanji.html">🧑‍🏫 漢字クイズ</a>
+        <!-- ④ 季節の行事 -->
+        <h2 class="h2-event">季節の行事</h2>
+        <div class="button-group g-event">
+        <a class="btn" href="event/Tanabata.html">🎋 七夕のお願い</a>
+        <a class="btn" href="event/Christmas_tree.html">🎄 クリスマスツリー</a>
         </div>
 
-        <!-- ⑤ ダウンロード -->
-        <h2>📥 ダウンロード</h2>
-        <div class="button-group">
-        <a class="btn" style="background: #10b981;" href="https://github.com/aibusinesschk2024-ux/schooldrive2026/releases" target="_blank">まとめてZIPで保存（先生向け）</a>
+        <!-- ⑤ 特別支援関係 -->
+        <h2 class="h2-support">特別支援関係</h2>
+        <div class="button-group g-support">
+        <a class="btn" href="special-needs/jiritsu.html">🤸 自立活動</a>
+        <a class="btn" href="special-needs/kanji.html">🧑‍🏫 漢字クイズ</a>
+        </div>
+
+        <!-- ⑥ ダウンロード -->
+        <h2 class="h2-download">ダウンロード</h2>
+        <div class="button-group g-download">
+        <a class="btn" href="https://github.com/aibusinesschk2024-ux/schooldrive2026/releases" target="_blank">まとめてZIPで保存（先生向け）</a>
         </div>
 
     </div>
